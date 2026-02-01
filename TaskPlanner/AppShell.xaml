@@ -6,9 +6,13 @@
     xmlns:local="clr-namespace:TaskPlanner"
     Title="TaskPlanner">
 
-    <ShellContent
-        Title="Home"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
+    <TabBar>
+        <Tab Title="Daily Tasks" Icon="dotnet_bot.png">
+            <ShellContent ContentTemplate="{DataTemplate local:MainPage}" Route="MainPage" />
+        </Tab>
+        <Tab Title="Monthly Goals" Icon="dotnet_bot.png">
+            <ShellContent ContentTemplate="{DataTemplate local:MonthlyGoalsPage}" Route="MonthlyGoalsPage" />
+        </Tab>
+    </TabBar>
 
 </Shell>

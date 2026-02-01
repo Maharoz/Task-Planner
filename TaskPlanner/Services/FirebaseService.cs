@@ -51,8 +51,53 @@ public class FirebaseService
     // Optional: Delete
     public async Task DeleteTaskAsync(string id)
     {
+         if (string.IsNullOrEmpty(id)) return;
+         
          await _client
             .Child("tasks")
+            .Child(id)
+            .DeleteAsync();
+    }
+
+    // Goals Features
+    public async Task<List<MonthlyGoal>> GetGoalsAsync(int year, int month)
+    {
+        var items = await _client
+            .Child("goals")
+            .OnceAsync<MonthlyGoal>();
+
+        return items
+            .Select(x => 
+            {
+                x.Object.Id = x.Key;
+                return x.Object;
+            })
+            .Where(x => x.Year == year && x.Month == month)
+            .ToList();
+    }
+
+    public async Task AddGoalAsync(MonthlyGoal item)
+    {
+        await _client
+            .Child("goals")
+            .PostAsync(item);
+    }
+
+    public async Task UpdateGoalAsync(MonthlyGoal item)
+    {
+        if (string.IsNullOrEmpty(item.Id)) return;
+
+        await _client
+            .Child("goals")
+            .Child(item.Id)
+            .PutAsync(item);
+    }
+
+    public async Task DeleteGoalAsync(string id)
+    {
+         if (string.IsNullOrEmpty(id)) return;
+         await _client
+            .Child("goals")
             .Child(id)
             .DeleteAsync();
     }

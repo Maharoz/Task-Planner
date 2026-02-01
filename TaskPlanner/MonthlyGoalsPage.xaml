@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:TaskPlanner.ViewModels"
+             xmlns:models="clr-namespace:TaskPlanner.Models"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             x:Class="TaskPlanner.MonthlyGoalsPage"
+             x:DataType="viewmodels:MonthlyGoalsViewModel"
+             x:Name="ThisPage"
+             Title="Monthly Goals">
+
+    <Grid RowDefinitions="Auto, Auto, *, Auto" Padding="20" RowSpacing="15">
+        
+        <!-- Month Navigation -->
+        <Grid ColumnDefinitions="Auto, *, Auto" VerticalOptions="Center">
+            <Button Text="&lt;" Command="{Binding PreviousMonthCommand}" WidthRequest="50" />
+            <Label Text="{Binding CurrentMonthDisplay}" 
+                   FontSize="18" 
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center" 
+                   VerticalOptions="Center" 
+                   Grid.Column="1"/>
+            <Button Text="&gt;" Command="{Binding NextMonthCommand}" Grid.Column="2" WidthRequest="50" />
+        </Grid>
+
+        <!-- Add Goal Input -->
+        <Grid Grid.Row="1" ColumnDefinitions="*, Auto" ColumnSpacing="10">
+            <Entry Placeholder="Enter monthly goal..." 
+                   Text="{Binding NewGoalDescription}" 
+                   ReturnCommand="{Binding AddGoalCommand}" />
+            <Button Text="Add" 
+                    Command="{Binding AddGoalCommand}" 
+                    Grid.Column="1"/>
+        </Grid>
+
+        <!-- Goals List -->
+        <Grid Grid.Row="2">
+            <ActivityIndicator IsRunning="{Binding IsBusy}" 
+                               IsVisible="{Binding IsBusy}" 
+                               HorizontalOptions="Center" 
+                               VerticalOptions="Center" 
+                               Color="Blue" />
+                               
+            <CollectionView ItemsSource="{Binding Goals}"
+                            ItemSizingStrategy="MeasureFirstItem">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:MonthlyGoal">
+                    <SwipeView>
+                        <SwipeView.RightItems>
+                            <SwipeItems>
+                                <SwipeItemView Command="{Binding BindingContext.DeleteGoalCommand, Source={x:Reference ThisPage}}"
+                                               CommandParameter="{Binding .}">
+                                    <Grid BackgroundColor="Red" WidthRequest="80">
+                                        <Label Text="Delete" 
+                                               TextColor="White" 
+                                               FontAttributes="Bold"
+                                               HorizontalOptions="Center" 
+                                               VerticalOptions="Center" />
+                                    </Grid>
+                                </SwipeItemView>
+                            </SwipeItems>
+                        </SwipeView.RightItems>
+                        <Frame Padding="10" Margin="0,5" CornerRadius="10" BorderColor="Gray">
+                            <Frame.Triggers>
+                                <DataTrigger TargetType="Frame" Binding="{Binding IsAchieved}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="#d4edda" />
+                                    <Setter Property="BorderColor" Value="#c3e6cb" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="Frame" Binding="{Binding IsAchieved}" Value="False">
+                                    <Setter Property="BackgroundColor" Value="Transparent" />
+                                    <Setter Property="BorderColor" Value="Gray" />
+                                </DataTrigger>
+                            </Frame.Triggers>
+                            
+                            <Grid ColumnDefinitions="Auto, *">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding BindingContext.ToggleGoalCommand, Source={x:Reference ThisPage}}"
+                                                          CommandParameter="{Binding .}" />
+                                </Grid.GestureRecognizers>
+                                <CheckBox IsChecked="{Binding IsAchieved}" 
+                                          VerticalOptions="Center"
+                                          InputTransparent="True"
+                                          BindingContext="{Binding .}"
+                                          Mode="OneWay" />
+                                    
+                                <Label Grid.Column="1" 
+                                       Text="{Binding Description}" 
+                                       VerticalOptions="Center" 
+                                       FontSize="16">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsAchieved}" Value="True">
+                                            <Setter Property="TextDecorations" Value="Strikethrough" />
+                                            <Setter Property="TextColor" Value="#155724" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                            </Grid>
+                        </Frame>
+                    </SwipeView>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Grid>
+
+    </Grid>
+
+</ContentPage>

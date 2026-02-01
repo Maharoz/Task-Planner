@@ -48,6 +48,8 @@ public class MainViewModel : ObservableObject
     public IAsyncRelayCommand LoadTasksCommand => new AsyncRelayCommand(LoadTasks);
     public IAsyncRelayCommand AddTaskCommand => new AsyncRelayCommand(AddTask);
     public IAsyncRelayCommand<TodoItem> UpdateStatusCommand => new AsyncRelayCommand<TodoItem>(UpdateStatus);
+    public IAsyncRelayCommand<TodoItem> ToggleTaskCommand => new AsyncRelayCommand<TodoItem>(ToggleTask);
+    public IAsyncRelayCommand<TodoItem> DeleteTaskCommand => new AsyncRelayCommand<TodoItem>(DeleteTask);
 
     private async Task LoadTasks()
     {
@@ -92,6 +94,15 @@ public class MainViewModel : ObservableObject
         }
     }
 
+
+
+    private async Task ToggleTask(TodoItem? item)
+    {
+        if (item == null) return;
+        item.IsCompleted = !item.IsCompleted;
+        await UpdateStatus(item);
+    }
+
     private async Task UpdateStatus(TodoItem? item)
     {
         if (item == null) return;
@@ -104,6 +115,23 @@ public class MainViewModel : ObservableObject
         catch (Exception ex)
         {
              System.Diagnostics.Debug.WriteLine($"Error updating task: {ex.Message}");
+        }
+    }
+
+    private async Task DeleteTask(TodoItem? item)
+    {
+        if (item == null) return;
+        try
+        {
+             bool confirm = await Shell.Current.DisplayAlert("Delete Task", "Are you sure you want to delete this task?", "Yes", "No");
+             if (!confirm) return;
+
+             await _firebaseService.DeleteTaskAsync(item.Id);
+             await LoadTasks();
+        }
+        catch (Exception ex)
+        {
+             System.Diagnostics.Debug.WriteLine($"Error deleting task: {ex.Message}");
         }
     }
 }
